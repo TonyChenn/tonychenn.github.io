@@ -7,7 +7,6 @@
   <meta name="description" content="在线制作 Apple Pay、银行卡和交通卡自定义卡面，支持上传背景、添加 Logo 和文字，导出高清 PNG。图片仅在浏览器本地处理。">
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8181303774570877" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://unpkg.com/gitalk/dist/gitalk.css">
   <style>
     :root { color-scheme: light; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #f4f6fa; color: #192235; }
     * { box-sizing: border-box; }
@@ -155,7 +154,8 @@
     </div>
     <section class="panel comments-panel" aria-labelledby="commentsTitle">
       <h2 id="commentsTitle" data-i18n="commentsTitle">留言</h2>
-      <div id="gitalk-container"></div>
+      <p><a href="https://github.com/TonyChenn/blog.tonychenn.cn/issues/131">在 GitHub 查看讨论 / View on GitHub</a></p>
+      <script src="https://utteranc.es/client.js" repo="TonyChenn/blog.tonychenn.cn" issue-number="131" theme="preferred-color-scheme" crossorigin="anonymous" async></script>
     </section>
     <footer class="page-footer"><span data-i18n="visits">访问次数：</span><span id="busuanzi_page_pv" aria-live="polite">加载中…</span></footer>
   </main>
@@ -919,20 +919,6 @@
       loadBingWallpapers();
       initializeVisitCounter();
     })();
-  </script>
-  <script src="https://unpkg.com/gitalk/dist/gitalk.min.js"></script>
-  <script>
-    const gitalk = new Gitalk({
-      clientID: '9b72de255840a939dffc',
-      clientSecret: '9ad95d954f8f73a9caf2e79d533cb52d4d172d44',
-      repo: 'blog.tonychenn.cn',
-      owner: 'tonychenn',
-      admin: ['tonychenn'],
-      id: 'tools-carddesign',
-      distractionFreeMode: true,
-      proxy: 'https://proxy-gitalk-api.netlify.app/github_access_token'
-    });
-    gitalk.render('gitalk-container');
   </script>
 </body>
 </html>

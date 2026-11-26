@@ -1,23 +1,25 @@
 // 企业职工基本养老金计发基数的人工维护快照；填写规则见 retirement_bases.md。
 // default 适用于本省其余城市，cities 按城市代码覆盖；null 表示尚无已核实数据。
+// 单年度使用对象，多年度使用数组；页面仅匹配所选退休年份。
 window.retirementBaseConfig = {
   checkedAt: "2026-09-30",
+  regionalUpdate: { date: "2026-11-26", regions: "北京、辽宁、吉林" },
   bases: {
-    "11": { default: { year: 2025, base: 12049, source: "https://www.beijing.gov.cn/fwcj/jiage/yanglaofuwu1/65d2ed2811a82834a86396d1.html" } },
+    "11": { default: [{ year: 2025, base: 12049, source: "https://www.beijing.gov.cn/fwcj/jiage/yanglaofuwu1/65d2ed2811a82834a86396d1.html" }, { year: 2026, base: 12170, source: "https://www.beijing.gov.cn/zhengce/zhengcefagui/202611/t20261125_4958114.html", detail: "适用于 2026 年达到退休年龄并办理按月领取基本养老金手续的人员" }] },
     "12": { default: { year: 2025, base: 9417, source: "https://www.tj.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zdmsxx220316/yl_157354/zcwj_157367/202609/t20260914_7373588.html" } },
     "13": { default: { year: 2025, base: 7410, source: "https://rsj.chengde.gov.cn/art/2025/10/22/art_2829_1087786.html" } },
     "14": { default: null }, // 山西省：待核实
     "15": { default: null }, // 内蒙古自治区：待核实
     "21": {
-      default: { year: 2025, base: 7346, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" },
+      default: [{ year: 2025, base: 7346, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" }, { year: 2026, base: 7555, source: "https://rst.ln.gov.cn/rst/zxzx/gsgg/2026112414553739282/index.shtml", detail: "辽宁省企业职工口径，不含沈阳、大连" }],
       cities: {
-        "2101": { year: 2025, base: 8390, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" },
-        "2102": { year: 2025, base: 8956, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" }
+        "2101": [{ year: 2025, base: 8390, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" }, { year: 2026, base: 8464, source: "https://rst.ln.gov.cn/rst/zxzx/gsgg/2026112414553739282/index.shtml", detail: "沈阳市企业职工口径" }],
+        "2102": [{ year: 2025, base: 8956, source: "https://gtm-cn-2r42llmgk0b.liaoning.chinatax.gov.cn/art/2025/9/15/art_5869_7692.html" }, { year: 2026, base: 9030, source: "https://rst.ln.gov.cn/rst/zxzx/gsgg/2026112414553739282/index.shtml", detail: "大连市企业职工口径" }]
       }
     },
     "22": {
-      default: { year: 2025, base: 7322.08, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202509/t20250922_9324837.html", detail: "按 87865 元/年折算；农垦企业适用单列基数，请手动核对" },
-      cities: { "2201": { year: 2025, base: 7978.25, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202509/t20250922_9324837.html", detail: "按长春市 95739 元/年折算；农垦企业适用单列基数" } }
+      default: [{ year: 2025, base: 7322.08, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202509/t20250922_9324837.html", detail: "按 87865 元/年折算；农垦企业适用单列基数，请手动核对" }, { year: 2026, base: 7481.5, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202611/t20261102_9737144.html", detail: "按 89778 元/年折算；不含长春市和农垦企业，农垦企业请按单列基数手动填写" }],
+      cities: { "2201": [{ year: 2025, base: 7978.25, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202509/t20250922_9324837.html", detail: "按长春市 95739 元/年折算；农垦企业适用单列基数" }, { year: 2026, base: 8058, source: "https://xxgk.jl.gov.cn/zcbm/fgw_97992/xxgkmlqy/202611/t20261102_9737144.html", detail: "按长春市 96696 元/年折算；农垦企业请按单列基数手动填写" }] }
     },
     "23": { default: { year: 2026, base: 7705, source: "https://hrss.hlj.gov.cn/hrss/c116755/202603/31920862/files/2026%E5%B9%B4%E5%BA%A6%E5%85%A8%E7%9C%81%E5%9F%BA%E6%9C%AC%E5%85%BB%E8%80%81%E4%BF%9D%E9%99%A9%E4%BD%BF%E7%94%A8%E5%B7%A5%E8%B5%84%E5%9F%BA%E6%95%B0.pdf" } },
     "31": { default: { year: 2026, base: 12577, source: "https://rsj.sh.gov.cn/tshbx_17729/20260813/t0035_1443100.html", valueSource: "https://shanghai.chinatax.gov.cn/tax/zcfw/rdwd/202608/t481376.html", detail: "按上海 2026 年计发办法及官方公布的 2025 年平均工资计算" } },

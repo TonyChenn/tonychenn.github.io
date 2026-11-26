@@ -7,7 +7,6 @@
   <title>全国退休计算器｜职工退休年龄、职工养老金与城乡居民养老金</title>
   <meta name="description" content="全国退休计算器：查询职工退休年龄，估算职工养老金和城乡居民基本养老保险养老金（含农村居民）。">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8181303774570877" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://unpkg.com/gitalk/dist/gitalk.css">
   <style>
     :root { color-scheme: light; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
     * { box-sizing: border-box; }
@@ -229,7 +228,7 @@
           </section>
         </div>
         <div class="card sources">
-          <p>城市选择覆盖内地省市。自动填入的数据于 <time id="pension-data-updated" datetime="2026-09-30">2026 年 9 月 30 日</time> 核对官方文件，并标注适用年份；暂无核实数据的地区可手动填写。各地数据公布时间不同，退休时的计发基数、个人账户储存额和平均缴费指数可能与当前值不同。</p>
+          <p>城市选择覆盖内地省市。计发基数按退休年份和待遇领取地匹配，无对应年份的核实数据时请手动填写。原有数据核对日期：<time id="pension-data-updated" datetime="2026-09-30">2026 年 9 月 30 日</time>。<span id="pension-regional-update"></span></p>
           <p>公式依据：<a href="https://www.mohrss.gov.cn/fgs/syshehuibaoxianfa/201208/t20120806_28572.html" target="_blank" rel="noopener noreferrer">人力资源社会保障部关于基本养老金的说明及计发月数表</a></p>
           <p>非整岁退休的计发月数：<a href="https://rsj.sh.gov.cn/tzcjd_17352_17352/20200617/t0035_1377079.html" target="_blank" rel="noopener noreferrer">上海按周岁年龄</a>，<a href="https://chinajob.mohrss.gov.cn/c/2022-01-30/340899.shtml" target="_blank" rel="noopener noreferrer">江苏按下一档年龄</a>；其他地区按相邻整岁表值线性估算，仅用于试算。</p>
         </div>
@@ -293,7 +292,8 @@
     </div>
     <section class="card comments-panel" aria-labelledby="comments-title">
       <h2 id="comments-title">留言</h2>
-      <div id="gitalk-container"></div>
+      <p><a href="https://github.com/TonyChenn/blog.tonychenn.cn/issues/132">在 GitHub 查看讨论 / View on GitHub</a></p>
+      <script src="https://utteranc.es/client.js" repo="TonyChenn/blog.tonychenn.cn" issue-number="132" theme="preferred-color-scheme" crossorigin="anonymous" async></script>
     </section>
     <footer class="page-footer">访问次数：<span id="busuanzi_page_pv" aria-live="polite">加载中…</span></footer>
   </main>
@@ -302,7 +302,7 @@
     (adsbygoogle = window.adsbygoogle || []).push({});
   </script>
   <script src="retirement_regions.js"></script>
-  <script src="retirement_bases.js"></script>
+  <script src="retirement_bases.js?v=20261126"></script>
   <script>
     const categories = {
       male: { originalAge: 60, startYear: 1965, step: 4, maximumDelay: 36 },
@@ -421,13 +421,19 @@
     const [checkedYear, checkedMonth, checkedDay] = dataCheckedAt.split("-");
     dataUpdatedTime.dateTime = dataCheckedAt;
     dataUpdatedTime.textContent = `${Number(checkedYear)} 年 ${Number(checkedMonth)} 月 ${Number(checkedDay)} 日`;
+    const regionalUpdate = window.retirementBaseConfig.regionalUpdate;
+    if (regionalUpdate) {
+      document.getElementById("pension-regional-update").textContent =
+        `最近局部更新：${regionalUpdate.date}（仅 ${regionalUpdate.regions}）。`;
+    }
     const provinceSelect = document.getElementById("pension-province");
     const citySelect = document.getElementById("pension-city");
     const cityField = document.getElementById("pension-city-field");
     const regionRow = document.getElementById("pension-region-row");
     const baseInput = document.getElementById("pension-base");
     const baseSource = document.getElementById("pension-base-source");
-    let filledOfficialBase = null;
+    let selectedBaseContext = null;
+    let manualBase = false;
     function clearPensionResult() {
       document.getElementById("pension-total").textContent = "—";
       document.getElementById("pension-status").textContent = "填写参数后显示结果";
@@ -493,12 +499,14 @@
       if (!birth || birth.year > 2099) {
         pensionRetirementInput.value = "";
         pensionRetirementHelp.textContent = "请选择有效的出生年月。";
+        updatePensionBase();
         updatePensionDivisor();
         return;
       }
       const legal = calculate(birth.year, birth.month, pensionCategoryInput.value).legal;
       pensionRetirementInput.value = monthInputValue(legal);
       pensionRetirementHelp.textContent = `法定退休时间 ${yearMonth(legal)}；弹性退休可按实际办理年月修改。`;
+      updatePensionBase();
       updatePensionDivisor();
     }
     function syncAgeFromPension() {
@@ -509,16 +517,20 @@
     }
     pensionBirthInput.addEventListener("change", syncAgeFromPension);
     pensionCategoryInput.addEventListener("change", syncAgeFromPension);
-    pensionRetirementInput.addEventListener("change", updatePensionDivisor);
+    pensionRetirementInput.addEventListener("change", () => {
+      updatePensionBase();
+      updatePensionDivisor();
+    });
     Object.entries(window.retirementRegions).forEach(([code, region]) => {
       provinceSelect.add(new Option(region.name, code));
     });
-    function showBaseSource(record, province, city) {
+    function showBaseSource(record, province, city, year) {
       baseSource.replaceChildren();
       if (!record) {
         const region = pensionOfficialBases[province];
-        baseSource.textContent = region?.cityNotes?.[city] || region?.note
-          || "此地暂无已核实的计发基数，请按当地官方文件手动填写。";
+        baseSource.textContent = `此地暂无已核实的 ${year} 年计发基数，请按当地官方文件手动填写。`;
+        const note = region?.cityNotes?.[city] || region?.note;
+        if (note) baseSource.append(" ", note);
         if (region?.inquiry) {
           const inquiry = document.createElement("a");
           inquiry.href = region.inquiry.url;
@@ -544,25 +556,32 @@
         valueSource.textContent = "查看平均工资";
         baseSource.append(" · ", valueSource);
       }
-      baseSource.append("；用于当前公式试算，未来退休年份可能变化。");
+      baseSource.append("；仅供试算。");
     }
     function updatePensionBase() {
       clearPensionResult();
       const province = provinceSelect.value;
       const city = citySelect.value;
-      if (!province || !city) {
-        filledOfficialBase = null;
-        baseInput.value = "";
-        baseSource.textContent = province ? "请选择城市后查看适用数据。" : "计发基数由待遇领取地和退休年份确定；当前数据仅用于试算。";
+      const year = parseMonthInput(pensionRetirementInput.value)?.year;
+      const context = JSON.stringify([province, city, year]);
+      if (manualBase && context === selectedBaseContext) return;
+      selectedBaseContext = context;
+      manualBase = false;
+      baseInput.value = "";
+      if (!province || !city || !year) {
+        baseSource.textContent = province && !city ? "请选择城市后查看适用数据。"
+          : !year ? "填写退休年月后可匹配对应年份；也可按当地官方文件手动填写。"
+          : "请选择待遇领取地，或按当地官方文件手动填写计发基数。";
         return;
       }
       const region = pensionOfficialBases[province];
       const cityBases = region?.cities;
-      const record = cityBases && Object.prototype.hasOwnProperty.call(cityBases, city)
+      const candidate = cityBases && Object.prototype.hasOwnProperty.call(cityBases, city)
         ? cityBases[city] : region?.default;
-      filledOfficialBase = record ? String(record.base) : null;
-      baseInput.value = filledOfficialBase || "";
-      showBaseSource(record, province, city);
+      const records = Array.isArray(candidate) ? candidate : [candidate];
+      const record = records.find(item => item?.year === year);
+      if (record) baseInput.value = String(record.base);
+      showBaseSource(record, province, city, year);
     }
     provinceSelect.addEventListener("change", () => {
       citySelect.replaceChildren(new Option("请选择城市", ""));
@@ -577,10 +596,10 @@
     citySelect.addEventListener("change", updatePensionBase);
     baseInput.addEventListener("input", () => {
       clearPensionResult();
-      if (filledOfficialBase !== null && baseInput.value !== filledOfficialBase) {
-        filledOfficialBase = null;
-        baseSource.textContent = "已手动修改计发基数；请核对该数值的适用年份和当地政策。";
-      }
+      const year = parseMonthInput(pensionRetirementInput.value)?.year;
+      selectedBaseContext = JSON.stringify([provinceSelect.value, citySelect.value, year]);
+      manualBase = true;
+      baseSource.textContent = "已手动填写计发基数；请核对该数值的适用年份和当地政策。";
     });
     ["pension-index", "pension-months", "pension-balance"].forEach(id => {
       document.getElementById(id).addEventListener("input", clearPensionResult);
@@ -610,6 +629,7 @@
     const money = value => new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" }).format(value);
     document.getElementById("pension-calculator").addEventListener("submit", event => {
       event.preventDefault();
+      updatePensionBase();
       const birth = parseMonthInput(pensionBirthInput.value);
       const retirement = parseMonthInput(pensionRetirementInput.value);
       const datesValid = birth && birth.year <= 2099 && retirement && retirement.value > birth.value;
@@ -693,20 +713,6 @@
     } else {
       visitCounter.textContent = '仅线上显示';
     }
-  </script>
-  <script src="https://unpkg.com/gitalk/dist/gitalk.min.js"></script>
-  <script>
-    const gitalk = new Gitalk({
-      clientID: '9b72de255840a939dffc',
-      clientSecret: '9ad95d954f8f73a9caf2e79d533cb52d4d172d44',
-      repo: 'blog.tonychenn.cn',
-      owner: 'tonychenn',
-      admin: ['tonychenn'],
-      id: 'calculator-retirement',
-      distractionFreeMode: true,
-      proxy: 'https://proxy-gitalk-api.netlify.app/github_access_token'
-    });
-    gitalk.render('gitalk-container');
   </script>
 </body>
 </html>
